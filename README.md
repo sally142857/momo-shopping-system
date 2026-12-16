@@ -21,6 +21,7 @@
 * **版本控制**：Git / GitHub
 
 ### 📁 專案檔案結構說明
+
 ```text
 momo-shopping-system/
 ├── 物導期末.sln             # Visual Studio 2022 解決方案檔
@@ -31,31 +32,47 @@ momo-shopping-system/
 ├── MomoControllers.h       # 核心商業邏輯控制器 (登入驗證、購物車結算)
 ├── momo_shop.sql           # 資料庫建表語法與初始測試資料腳本
 └── Dockerfile              # MySQL 8.0 容器化環境建置檔
+```
 
-🚀 環境建置與執行步驟
-本專案提供 Docker 容器 與 本機 MySQL 兩種資料庫啟動方式，擇一執行即可：
+---
 
-步驟一：啟動 MySQL 資料庫
-方式 A：使用 Docker 一鍵啟動（推薦）
-確保電腦已開啟 Docker Desktop 且本機 3306 埠號未被佔用，於專案根目錄開啟終端機執行：
+## 🚀 環境建置與執行步驟
+
+本專案提供 **Docker 容器** 與 **本機 MySQL** 兩種資料庫啟動方式，擇一執行即可：
+
+### 步驟一：啟動 MySQL 資料庫
+
+#### 方式 A：使用 Docker 一鍵啟動（推薦）
+確保電腦已開啟 Docker Desktop 且本機 `3306` 埠號未被佔用，於專案根目錄開啟終端機執行：
+
+```bash
 # 1. 建立包含 momo_shop 初始資料表的 MySQL 映像檔
 docker build -t momo-mysql .
 
 # 2. 啟動資料庫容器 (預設 root 密碼為 123456)
 docker run -d --name momo-db -p 3306:3306 momo-mysql
+```
 
-方式 B：使用本機 MySQL 5.7 服務
-1.確認 Windows 服務中的 MySQL57 已啟動（預設連接埠 3306）。
+#### 方式 B：使用本機 MySQL 5.7 服務
+1. 確認 Windows 服務中的 `MySQL57` 已啟動（預設連接埠 `3306`）。
+2. 開啟 MySQL Command Line Client 或 Workbench，執行專案內的 `momo_shop.sql` 腳本，建立 `momo_shop` 資料庫與預設資料表。
+3. 確認 `DBHelper.h` 與 `main.cpp` 內的資料庫連線帳密與本機設定一致（預設為 `root` / `123456`）。
 
-2.開啟 MySQL Command Line Client 或 Workbench，執行專案內的 momo_shop.sql 腳本，建立 momo_shop 資料庫與預設資料表。
+---
 
-3.確認 DBHelper.h 與 main.cpp 內的資料庫連線帳密與本機設定一致（預設為 root / 123456）。
+### 步驟二：編譯與執行 C++ 主程式
 
-步驟二：編譯與執行 C++ 主程式
-1.使用 Visual Studio 2022 開啟 物導期末.sln。
+1. 使用 **Visual Studio 2022** 開啟 `物導期末.sln`。
+2. 將上方工具列的建置組態切換為 **`Debug`** 與 **`x64`**。
+3. 確認編譯輸出資料夾（`x64\Debug\`）內已放入對應版本的 `libmysql.dll`（及相關執行期動態連結庫）。
+4. 按下 **`Ctrl + F5`** 進行編譯並啟動系統。
 
-2.將上方工具列的建置組態切換為 Debug 與 x64。
+---
 
-3.確認編譯輸出資料夾（x64\Debug\）內已放入對應版本的 libmysql.dll（及相關執行期動態連結庫）。
+## 👥 團隊分工表
 
-4.按下 Ctrl + F5 進行編譯並啟動系統。
+| 負責項目 | 負責組員 (姓名 / GitHub 帳號) | 主要工作內容 |
+| :--- | :--- | :--- |
+| **後端與資料庫架構** | `[填寫組員姓名]` (`@[帳號]`) | 設計 `momo_shop` 資料表關聯、撰寫 `DBHelper` 與商業邏輯控制器、建置 Docker 環境 |
+| **前端 GUI 介面設計** | `[填寫組員姓名]` (`@[帳號]`) | 使用 wxFormBuilder 繪製登入、商城主頁、購物車與結帳視窗並串接事件 |
+| **系統測試與文件撰寫** | `[填寫組員姓名]` (`@[帳號]`) | 撰寫 `README.md`、整理測試案例、製作期末專題報告書與簡報 |
