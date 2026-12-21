@@ -1,45 +1,38 @@
-#pragma once
+Ôªø#pragma once
 
-#include <wx/wx.h>
-#include <wx/listctrl.h>
-#include <wx/spinctrl.h>
-#include <wx/choice.h>
 #include <functional>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "MomoUI.h"    // ≤’≠˚•Œ wxFormBuilder ≤£•Õ™∫¿…Æ◊°]§£≠n§‚∞ ßÔ•¶°^
-#include "Models.h"    // User / Member / Admin / Product / CartItem / ShoppingCart / Order
+#include <wx/button.h>
+#include <wx/choice.h>
+#include <wx/panel.h>
+#include <wx/spinctrl.h>
+#include <wx/textctrl.h>
 
-// ==========================================
-// UTF-8 (MySQL utf8mb4) <-> wxString (Windows UI) ¬‡ΩX§u®„
-// ==========================================
-inline wxString ToWx(const std::string& utf8Str) {
-    return wxString::FromUTF8(utf8Str.c_str());
+#include "Models.h"
+#include "MomoUI.h"
+
+inline wxString ToWx(const std::string& s) {
+    return wxString::FromUTF8(s.c_str());
 }
 
-inline std::string ToUtf8(const wxString& wxStr) {
-    const auto buf = wxStr.ToUTF8();
-    return (buf.data() && buf.length() > 0)
-        ? std::string(buf.data(), buf.length())
-        : std::string();
+inline wxString ToWx(const char* s) {
+    return wxString::FromUTF8(s ? s : "");
 }
 
-// πÔ¿≥∏ÍÆ∆Æw coupons ™Ì™∫§U©‘øÔ≥Ê∏ÍÆ∆µ≤∫c
 struct UiCoupon {
     std::string code;
     double discountValue = 0.0;
     double minSpend = 0.0;
 };
 
-// ==========================================
-// µn§J / µ˘•Uµ¯µ°§l√˛ßO°]ƒ~©” MomoUI.h ™∫ LoginFrameBase°^
-// ==========================================
+using LoginSuccessCallback = std::function<void(std::unique_ptr<User>)>;
+using LogoutCallback = std::function<void()>;
+
 class MomoLoginFrame : public LoginFrameBase {
 public:
-    using LoginSuccessCallback = std::function<void(std::unique_ptr<User>, wxWindow*)>;
-
     MomoLoginFrame(wxWindow* parent, LoginSuccessCallback onLoginSuccess);
 
 protected:
@@ -50,16 +43,9 @@ private:
     LoginSuccessCallback m_onLoginSuccess;
 };
 
-// ==========================================
-// ∞”´∞•Dµ¯µ°§l√˛ßO°]ƒ~©” MomoUI.h ™∫ MainShopFrameBase°^
-// ==========================================
 class MomoMainFrame : public MainShopFrameBase {
 public:
-    using LogoutCallback = std::function<void(wxWindow*)>;
-
-    MomoMainFrame(wxWindow* parent,
-        std::unique_ptr<User> user,
-        LogoutCallback onLogout);
+    MomoMainFrame(wxWindow* parent, std::unique_ptr<User> user, LogoutCallback onLogout);
 
 protected:
     void OnLogoutClick(wxCommandEvent& event) override;
@@ -70,23 +56,50 @@ protected:
     void OnRefreshOrdersClick(wxCommandEvent& event) override;
 
 private:
-    // ≥o®‚≠”§∏•Û•º¶b wxFormBuilder ∏j©w°AßÔ•Œ Bind() ∞ ∫A±æ§W
-    void OnCouponChanged(wxCommandEvent& event);
-    void OnUseCoinChanged(wxCommandEvent& event);
-
     void InitTables();
+    void InitDynamicControls();
     void RefreshUserHeader();
-    void LoadProducts();
+    void ReloadCategories();
+    void GetCurrentSearchFilter(std::string& outKeyword, std::string& outCategory) const;
+    void LoadProducts(const std::string& keyword = "", const std::string& category = "");
     void LoadCoupons();
     void LoadOrders();
     void RefreshCartUI();
     void RecalculateFinalPrice();
+    void SyncMemberCoinsFromDB();
+
+    void OnCouponChanged(wxCommandEvent& event);
+    void OnUseCoinChanged(wxCommandEvent& event);
+    void OnSearchClick(wxCommandEvent& event);
+    void OnSearchResetClick(wxCommandEvent& event);
+    void OnAddProductClick(wxCommandEvent& event);
+    void OnUpdateStockClick(wxCommandEvent& event);
+    void OnUpdateOrderStatusClick(wxCommandEvent& event);
+    void OnCancelOrderClick(wxCommandEvent& event);
 
     std::unique_ptr<User> m_currentUser;
-    ShoppingCart m_cart;
     LogoutCallback m_onLogout;
 
+    ShoppingCart m_cart;
     std::vector<Product> m_products;
     std::vector<UiCoupon> m_coupons;
     std::vector<Order> m_orders;
+
+    // ÂãïÊÖãÂª∫Á´ãÊéßÂà∂È†ÖÔºàÂÖçÊîπ MomoUI.fbp / MomoUI.h / MomoUI.cppÔºâ
+    wxChoice* m_choiceCategory = nullptr;
+    wxTextCtrl* m_txtSearchKeyword = nullptr;
+    wxButton* m_btnSearch = nullptr;
+    wxButton* m_btnSearchReset = nullptr;
+
+    wxPanel* m_panelAdminProduct = nullptr;
+    wxButton* m_btnAddProduct = nullptr;
+    wxSpinCtrl* m_spinStockDelta = nullptr;
+    wxButton* m_btnUpdateStock = nullptr;
+
+    wxPanel* m_panelAdminOrder = nullptr;
+    wxChoice* m_choiceOrderStatus = nullptr;
+    wxButton* m_btnUpdateStatus = nullptr;
+
+    wxPanel* m_panelMemberOrder = nullptr;
+    wxButton* m_btnCancelOrder = nullptr;
 };
