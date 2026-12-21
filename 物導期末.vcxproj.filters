@@ -15,17 +15,29 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Models.h">
-      <Filter>資源檔</Filter>
-    </ClInclude>
-    <ClInclude Include="DBHelper.h">
-      <Filter>資源檔</Filter>
-    </ClInclude>
     <ClInclude Include="MomoControllers.h">
       <Filter>資源檔</Filter>
     </ClInclude>
+    <ClInclude Include="MomoUI.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="MomoAppFrames.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="Models.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="DBHelper.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="MomoAppFrames.cpp">
+      <Filter>來源檔案</Filter>
+    </ClCompile>
+    <ClCompile Include="MomoUI.cpp">
+      <Filter>來源檔案</Filter>
+    </ClCompile>
     <ClCompile Include="main.cpp">
       <Filter>來源檔案</Filter>
     </ClCompile>

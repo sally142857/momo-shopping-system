@@ -1,10 +1,10 @@
-#pragma once
+ï»¿#pragma once
 // Models.h
 #pragma once
 #include <string>
 #include <vector>
 
-// 1. ¨Ï¥ÎªÌ¤÷Ãş§O
+// 1. ä½¿ç”¨è€…çˆ¶é¡åˆ¥
 class User {
 protected:
     int userId;
@@ -24,7 +24,7 @@ public:
     std::string getRole() const { return role; }
 };
 
-// 2. ¤@¯ë·|­û (Ä~©Ó User)
+// 2. ä¸€èˆ¬æœƒå“¡ (ç¹¼æ‰¿ User)
 class Member : public User {
 private:
     std::string email;
@@ -50,7 +50,7 @@ public:
     }
 };
 
-// 3. ¨t²ÎºŞ²z­û (Ä~©Ó User)
+// 3. ç³»çµ±ç®¡ç†å“¡ (ç¹¼æ‰¿ User)
 class Admin : public User {
 private:
     std::string adminCode;
@@ -63,7 +63,7 @@ public:
     bool hasPermission() const { return true; }
 };
 
-// 4. °Ó«~Ãş§O
+// 4. å•†å“é¡åˆ¥
 class Product {
 private:
     int productId;
@@ -96,7 +96,7 @@ public:
     bool getIsActive() const { return isActive; }
 };
 
-// 5. ÁÊª«¨®©ú²Ó
+// 5. è³¼ç‰©è»Šæ˜ç´°
 class CartItem {
 private:
     int productId;
@@ -117,7 +117,7 @@ public:
     void setQuantity(int q) { quantity = q; }
 };
 
-// 6. ÁÊª«¨®
+// 6. è³¼ç‰©è»Š
 class ShoppingCart {
 private:
     int memberId;
@@ -156,7 +156,7 @@ public:
     const std::vector<CartItem>& getItems() const { return items; }
 };
 
-// 7. ­q³æÃş§O
+// 7. è¨‚å–®é¡åˆ¥
 class Order {
 private:
     std::string orderId;

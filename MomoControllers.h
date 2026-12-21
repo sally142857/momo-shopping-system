@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 // MomoControllers.h
 #pragma once
 #include "Models.h"
@@ -7,7 +7,7 @@
 #include <sstream>
 #include <iomanip>
 
-// 1. µn¤J»Pµù¥U±±¨îÃş§O
+// 1. ç™»å…¥èˆ‡è¨»å†Šæ§åˆ¶é¡åˆ¥
 class AuthController {
 public:
     User* login(const std::string& username, const std::string& password) {
@@ -46,22 +46,22 @@ public:
         DBHelper& db = DBHelper::getInstance();
         std::string sql = "INSERT INTO users (username, passwordHash, role, email, shippingAddress, momoCoins) VALUES ('" +
             db.escape(username) + "', '" + db.escape(password) + "', 'Member', '" +
-            db.escape(email) + "', '" + db.escape(address) + "', 100)"; // ·sµù¥U°e100 momo¹ô
+            db.escape(email) + "', '" + db.escape(address) + "', 100)"; // æ–°è¨»å†Šé€100 momoå¹£
         return db.executeUpdate(sql);
     }
 };
 
-// 2. °Ó«~»P®w¦s±±¨îÃş§O
+// 2. å•†å“èˆ‡åº«å­˜æ§åˆ¶é¡åˆ¥
 class ProductController {
 public:
-    std::vector<Product> searchProducts(const std::string& keyword = "", const std::string& category = "¥ş³¡") {
+    std::vector<Product> searchProducts(const std::string& keyword = "", const std::string& category = "å…¨éƒ¨") {
         std::vector<Product> list;
         DBHelper& db = DBHelper::getInstance();
         std::string sql = "SELECT productId, name, category, price, stock, isActive FROM products WHERE isActive = 1";
         if (!keyword.empty()) {
             sql += " AND name LIKE '%" + db.escape(keyword) + "%'";
         }
-        if (category != "¥ş³¡" && !category.empty()) {
+        if (category != "å…¨éƒ¨" && !category.empty()) {
             sql += " AND category = '" + db.escape(category) + "'";
         }
 
@@ -104,26 +104,26 @@ public:
     }
 };
 
-// 3. ÁÊª«¨®±±¨îÃş§O
+// 3. è³¼ç‰©è»Šæ§åˆ¶é¡åˆ¥
 class CartController {
 public:
     bool addToCart(ShoppingCart* cart, int productId, int quantity) {
         ProductController prodCtrl;
         Product p = prodCtrl.getProductById(productId);
-        // ÀË¬dÁÊª«¨®¬J¦³¼Æ¶q + ·s¥[¤J¼Æ¶q¬O§_¶W¹L®w¦s
+        // æª¢æŸ¥è³¼ç‰©è»Šæ—¢æœ‰æ•¸é‡ + æ–°åŠ å…¥æ•¸é‡æ˜¯å¦è¶…éåº«å­˜
         int existingQty = 0;
         for (const auto& item : cart->getItems()) {
             if (item.getProductId() == productId) existingQty = item.getQuantity();
         }
         if (!p.checkStock(existingQty + quantity)) {
-            return false; // ®w¦s¤£¨¬
+            return false; // åº«å­˜ä¸è¶³
         }
         cart->addItem(p, quantity);
         return true;
     }
 };
 
-// 4. ­q³æ»PÀu´f§é©è±±¨îÃş§O
+// 4. è¨‚å–®èˆ‡å„ªæƒ æŠ˜æŠµæ§åˆ¶é¡åˆ¥
 class OrderController {
 private:
     std::string getCurrentDateTime() {
@@ -136,14 +136,14 @@ private:
     }
 
 public:
-    // ¸ÕºâÀu´f§é©è (¦^¶Ç§é©è©ú²Ó¡GcouponDiscount, actualUsedCoins, finalAmount)
+    // è©¦ç®—å„ªæƒ æŠ˜æŠµ (å›å‚³æŠ˜æŠµæ˜ç´°ï¼šcouponDiscount, actualUsedCoins, finalAmount)
     double applyDiscountPreview(double subtotal, const std::string& couponCode, Member* member, int useCoins,
         double& outCouponDisc, int& outActualCoins, std::string& outMsg) {
         outCouponDisc = 0.0;
         outActualCoins = 0;
-        outMsg = "Àu´f¸Õºâ§¹¦¨";
+        outMsg = "å„ªæƒ è©¦ç®—å®Œæˆ";
 
-        // 1. ÅçÃÒ§é»ù¨é
+        // 1. é©—è­‰æŠ˜åƒ¹åˆ¸
         if (!couponCode.empty()) {
             DBHelper& db = DBHelper::getInstance();
             std::string sql = "SELECT discountValue, minSpend, isUsed FROM coupons WHERE couponCode = '" + db.escape(couponCode) + "'";
@@ -151,13 +151,13 @@ public:
             if (res) {
                 MYSQL_ROW row = mysql_fetch_row(res);
                 if (!row) {
-                    outMsg = "§é»ù¨é¥N½X¤£¦s¦b¡I";
+                    outMsg = "æŠ˜åƒ¹åˆ¸ä»£ç¢¼ä¸å­˜åœ¨ï¼";
                 }
                 else if (std::stoi(row[2]) == 1) {
-                    outMsg = "¦¹§é»ù¨é¤w¨Ï¥Î¹L¡I";
+                    outMsg = "æ­¤æŠ˜åƒ¹åˆ¸å·²ä½¿ç”¨éï¼";
                 }
                 else if (subtotal < std::stod(row[1])) {
-                    outMsg = "¥¼¹F§é»ù¨é³Ì§C®ø¶OªùÂe¡I";
+                    outMsg = "æœªé”æŠ˜åƒ¹åˆ¸æœ€ä½æ¶ˆè²»é–€æª»ï¼";
                 }
                 else {
                     outCouponDisc = std::stod(row[0]);
@@ -166,7 +166,7 @@ public:
             }
         }
 
-        // 2. ÅçÃÒ momo ¹ô (³Ì°ª§é©è§é»ù«áª÷ÃBªº 30%)
+        // 2. é©—è­‰ momo å¹£ (æœ€é«˜æŠ˜æŠµæŠ˜åƒ¹å¾Œé‡‘é¡çš„ 30%)
         double afterCoupon = subtotal - outCouponDisc;
         if (afterCoupon < 0) afterCoupon = 0;
         int maxCoinsAllowed = static_cast<int>(afterCoupon * 0.30);
@@ -174,11 +174,11 @@ public:
         if (useCoins > 0 && member) {
             if (useCoins > member->getMomoCoins()) {
                 outActualCoins = member->getMomoCoins();
-                outMsg = "¿é¤JÂI¼Æ¶W¹L¾lÃB¡A¤w¦Û°Ê½Õ¾ã¬°³Ì¤j¥i¥ÎÂI¼Æ";
+                outMsg = "è¼¸å…¥é»æ•¸è¶…éé¤˜é¡ï¼Œå·²è‡ªå‹•èª¿æ•´ç‚ºæœ€å¤§å¯ç”¨é»æ•¸";
             }
             else if (useCoins > maxCoinsAllowed) {
                 outActualCoins = maxCoinsAllowed;
-                outMsg = "¶W¹L³æµ§ 30% §é©è¤W­­¡A¤w¦Û°Ê½Õ¾ã¬° " + std::to_string(maxCoinsAllowed) + " ÂI";
+                outMsg = "è¶…éå–®ç­† 30% æŠ˜æŠµä¸Šé™ï¼Œå·²è‡ªå‹•èª¿æ•´ç‚º " + std::to_string(maxCoinsAllowed) + " é»";
             }
             else {
                 outActualCoins = useCoins;
@@ -189,25 +189,25 @@ public:
         return finalAmount < 0 ? 0.0 : finalAmount;
     }
 
-    // ½T»{µ²±b¨Ã¼g¤J¸ê®Æ®w
+    // ç¢ºèªçµå¸³ä¸¦å¯«å…¥è³‡æ–™åº«
     Order* checkout(Member* member, ShoppingCart* cart, const std::string& couponCode, int useCoins,
         const std::string& paymentMethod, std::string& outErrorMsg) {
         if (!member || cart->getItems().empty()) {
-            outErrorMsg = "ÁÊª«¨®¬°ªÅ¡AµLªkµ²±b¡I";
+            outErrorMsg = "è³¼ç‰©è»Šç‚ºç©ºï¼Œç„¡æ³•çµå¸³ï¼";
             return nullptr;
         }
 
         ProductController prodCtrl;
-        // 1. ¦A¦¸ÀË¬d©Ò¦³°Ó«~®w¦s (¨¾¶W½æ)
+        // 1. å†æ¬¡æª¢æŸ¥æ‰€æœ‰å•†å“åº«å­˜ (é˜²è¶…è³£)
         for (const auto& item : cart->getItems()) {
             Product p = prodCtrl.getProductById(item.getProductId());
             if (!p.checkStock(item.getQuantity())) {
-                outErrorMsg = "°Ó«~¡i" + item.getProductName() + "¡j®w¦s¤£¨¬¡A½Ğ½Õ¾ã¼Æ¶q¡I";
+                outErrorMsg = "å•†å“ã€" + item.getProductName() + "ã€‘åº«å­˜ä¸è¶³ï¼Œè«‹èª¿æ•´æ•¸é‡ï¼";
                 return nullptr;
             }
         }
 
-        // 2. ­pºâ³Ì²×ª÷ÃB
+        // 2. è¨ˆç®—æœ€çµ‚é‡‘é¡
         double subtotal = cart->getTotalPrice();
         double couponDisc = 0.0;
         int actualCoins = 0;
@@ -215,12 +215,12 @@ public:
         double finalAmount = applyDiscountPreview(subtotal, couponCode, member, useCoins, couponDisc, actualCoins, discountMsg);
 
         DBHelper& db = DBHelper::getInstance();
-        // 3. ¹w¦©°Ó«~®w¦s
+        // 3. é æ‰£å•†å“åº«å­˜
         for (const auto& item : cart->getItems()) {
             prodCtrl.updateProductStock(item.getProductId(), -item.getQuantity());
         }
 
-        // 4. ¦©°£ momo ¹ô»P¼Ğ°O§é»ù¨é¤w¨Ï¥Î
+        // 4. æ‰£é™¤ momo å¹£èˆ‡æ¨™è¨˜æŠ˜åƒ¹åˆ¸å·²ä½¿ç”¨
         if (actualCoins > 0) {
             member->deductCoins(actualCoins);
             db.executeUpdate("UPDATE users SET momoCoins = " + std::to_string(member->getMomoCoins()) +
@@ -230,10 +230,10 @@ public:
             db.executeUpdate("UPDATE coupons SET isUsed = 1 WHERE couponCode = '" + db.escape(couponCode) + "'");
         }
 
-        // 5. «Ø¥ß­q³æ¥Dªí»P©ú²Ó
+        // 5. å»ºç«‹è¨‚å–®ä¸»è¡¨èˆ‡æ˜ç´°
         std::string orderId = "ORD" + std::to_string(std::time(nullptr));
         std::string nowStr = getCurrentDateTime();
-        std::string initialStatus = (paymentMethod == "³f¨ì¥I´Ú") ? "Pending" : "Paid";
+        std::string initialStatus = (paymentMethod == "è²¨åˆ°ä»˜æ¬¾") ? "Pending" : "Paid";
 
         std::string insertOrderSql = "INSERT INTO orders (orderId, memberId, orderDate, originalAmount, discountAmount, usedMomoCoins, finalAmount, status) VALUES ('" +
             orderId + "', " + std::to_string(member->getUserId()) + ", '" + nowStr + "', " +
@@ -252,7 +252,7 @@ public:
         return new Order(orderId, member->getUserId(), nowStr, subtotal, couponDisc, actualCoins, finalAmount, initialStatus);
     }
 
-    // ¬d¸ß­q³æ (memberId == -1 ¥NªíºŞ²z­û¬d¥ş³¡)
+    // æŸ¥è©¢è¨‚å–® (memberId == -1 ä»£è¡¨ç®¡ç†å“¡æŸ¥å…¨éƒ¨)
     std::vector<Order> getOrders(int memberId = -1) {
         std::vector<Order> list;
         DBHelper& db = DBHelper::getInstance();
@@ -273,10 +273,10 @@ public:
         return list;
     }
 
-    // §ó·s­q³æª¬ºA (¤w§¹¦¨µo©ñ1%¦^õX¡F¤w¨ú®ø¦Û°Ê¦^¸É®w¦s»P°hÂI¼Æ)
+    // æ›´æ–°è¨‚å–®ç‹€æ…‹ (å·²å®Œæˆç™¼æ”¾1%å›é¥‹ï¼›å·²å–æ¶ˆè‡ªå‹•å›è£œåº«å­˜èˆ‡é€€é»æ•¸)
     bool updateOrderStatus(const std::string& orderId, const std::string& newStatus) {
         DBHelper& db = DBHelper::getInstance();
-        // ¥ı¬d¸ß­ì¥»­q³æ¸ê°T
+        // å…ˆæŸ¥è©¢åŸæœ¬è¨‚å–®è³‡è¨Š
         std::string qSql = "SELECT memberId, usedMomoCoins, finalAmount, status FROM orders WHERE orderId = '" + db.escape(orderId) + "'";
         MYSQL_RES* res = db.executeQuery(qSql);
         if (!res) return false;
@@ -291,10 +291,10 @@ public:
 
         if (oldStatus == newStatus) return true;
 
-        // §ó·sª¬ºA
+        // æ›´æ–°ç‹€æ…‹
         db.executeUpdate("UPDATE orders SET status = '" + db.escape(newStatus) + "' WHERE orderId = '" + db.escape(orderId) + "'");
 
-        // °Ó·~ÅŞ¿è1¡G­q³æ§¹¦¨ -> µo©ñ 1% momo ¹ô¦^õX
+        // å•†æ¥­é‚è¼¯1ï¼šè¨‚å–®å®Œæˆ -> ç™¼æ”¾ 1% momo å¹£å›é¥‹
         if (newStatus == "Completed" && oldStatus != "Completed") {
             int rewardCoins = static_cast<int>(finalAmt * 0.01);
             if (rewardCoins > 0) {
@@ -303,7 +303,7 @@ public:
             }
         }
 
-        // °Ó·~ÅŞ¿è2¡G­q³æ¨ú®ø -> ¦^¸É°Ó«~®w¦s & °hÁÙ momo ¹ô
+        // å•†æ¥­é‚è¼¯2ï¼šè¨‚å–®å–æ¶ˆ -> å›è£œå•†å“åº«å­˜ & é€€é‚„ momo å¹£
         if (newStatus == "Cancelled" && oldStatus != "Cancelled") {
             if (usedCoins > 0) {
                 db.executeUpdate("UPDATE users SET momoCoins = momoCoins + " + std::to_string(usedCoins) +
